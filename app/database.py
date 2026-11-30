@@ -48,6 +48,15 @@ def init_db():
         if "sharing_private_key_enc" not in user_cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN sharing_private_key_enc TEXT"))
 
+        for col in ("sign_cert_pem", "sign_private_key_enc"):
+            if col not in user_cols:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {col} TEXT"))
+        if "signature_code" not in cols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN signature_code VARCHAR(32)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_documents_signature_code ON documents (signature_code)"))
+        if "signed_at" not in cols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN signed_at DATETIME"))
+
     # Seed akun verifikator awal jika belum ada
     db = SessionLocal()
     try:

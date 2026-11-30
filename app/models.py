@@ -14,6 +14,8 @@ class User(Base):
     role = Column(String(20), default="kpm", nullable=False)  # "kpm" atau "verifikator"
     sharing_public_key = Column(Text, nullable=True)
     sharing_private_key_enc = Column(Text, nullable=True)  # RSA private key protected by AES-GCM
+    sign_cert_pem = Column(Text, nullable=True)           # Sertifikat X.509 penanda tangan (publik)
+    sign_private_key_enc = Column(Text, nullable=True)    # Kunci privat RSA, dienkripsi dgn kunci turunan password
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relasi
@@ -60,6 +62,8 @@ class Document(Base):
     cipher_used = Column(String(50), nullable=False)  # AES-256-CBC, DES-CBC, RC4
     iv_hex = Column(String(64), nullable=True)  # IV hex (AES/DES CBC) atau nonce hex 16-byte (RC4)
     sha256_hash = Column(String(64), nullable=True)  # Hash SHA-256 file asli untuk verifikasi keutuhan
+    signature_code = Column(String(32), unique=True, index=True, nullable=True)  # Kode verifikasi publik (QR)
+    signed_at = Column(DateTime, nullable=True)  # Waktu ditandatangani (UTC)
     file_size = Column(Integer, nullable=False)  # Ukuran dalam bytes
     file_path = Column(String(255), nullable=False)  # Path file .enc pada disk
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

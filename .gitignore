@@ -23,3 +23,7 @@ system.md
 .vscode/
 .idea/
 *.swp
+
+# PKI & hasil tes tanda tangan
+storage/ca/
+tests/out/
