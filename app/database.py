@@ -42,6 +42,11 @@ def init_db():
         cols = [row[1] for row in conn.execute(text("PRAGMA table_info(documents)")).fetchall()]
         if "sha256_hash" not in cols:
             conn.execute(text("ALTER TABLE documents ADD COLUMN sha256_hash VARCHAR(64)"))
+        user_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()]
+        if "sharing_public_key" not in user_cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN sharing_public_key TEXT"))
+        if "sharing_private_key_enc" not in user_cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN sharing_private_key_enc TEXT"))
 
     # Seed akun verifikator awal jika belum ada
     db = SessionLocal()

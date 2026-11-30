@@ -12,11 +12,15 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     kdf_salt = Column(String(64), nullable=False)  # Hex salt acak untuk PBKDF2
     role = Column(String(20), default="kpm", nullable=False)  # "kpm" atau "verifikator"
+    sharing_public_key = Column(Text, nullable=True)
+    sharing_private_key_enc = Column(Text, nullable=True)  # RSA private key protected by AES-GCM
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relasi
     applications = relationship("Application", back_populates="user", cascade="all, delete-orphan")
     documents = relationship("Document", back_populates="user", cascade="all, delete-orphan")
+    share_requests_sent = relationship("ShareRequest", foreign_keys="ShareRequest.requester_id", cascade="all, delete-orphan")
+    share_requests_received = relationship("ShareRequest", foreign_keys="ShareRequest.owner_id", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User nik={self.nik} role={self.role}>"
@@ -66,3 +70,34 @@ class Document(Base):
 
     def __repr__(self):
         return f"<Document {self.original_filename} ({self.cipher_used})>"
+
+
+class ShareRequest(Base):
+    __tablename__ = "share_requests"
+    id = Column(Integer, primary_key=True, index=True)
+    requester_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    document_ids = Column(Text, nullable=False)  # JSON array of document ids
+    status = Column(String(20), default="Pending", nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    requester = relationship("User", foreign_keys=[requester_id])
+    owner = relationship("User", foreign_keys=[owner_id])
+    shared_items = relationship("SharedItem", back_populates="share_request", cascade="all, delete-orphan")
+
+
+class SharedItem(Base):
+    __tablename__ = "shared_items"
+    id = Column(Integer, primary_key=True, index=True)
+    share_request_id = Column(Integer, ForeignKey("share_requests.id", ondelete="CASCADE"), nullable=False)
+    document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    file_path = Column(String(255), nullable=False)
+    original_filename = Column(String(255), nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    nonce_hex = Column(String(64), nullable=False)
+    wrapped_key_hex = Column(Text, nullable=False)  # RSA-OAEP encrypted for recipient
+    protected_key_hex = Column(Text, nullable=False)  # protected server-side AES-GCM copy
+    tag_hex = Column(String(64), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    share_request = relationship("ShareRequest", back_populates="shared_items")
+    document = relationship("Document")

@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.database import init_db, BASE_DIR
-from app.routes import auth_routes, kpm_routes, verifier_routes, benchmark_routes
+from app.routes import auth_routes, kpm_routes, verifier_routes, benchmark_routes, sharing_routes
 
 # Pastikan folder penyimpanan file .enc tersedia
 STORAGE_ENCRYPTED_DIR = os.path.join(BASE_DIR, "storage", "encrypted")
@@ -48,6 +48,7 @@ app.include_router(auth_routes.router)
 app.include_router(kpm_routes.router)
 app.include_router(verifier_routes.router)
 app.include_router(benchmark_routes.router)
+app.include_router(sharing_routes.router)
 
 
 if __name__ == "__main__":

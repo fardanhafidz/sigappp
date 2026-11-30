@@ -196,6 +196,12 @@
                 <span>Beranda Warga</span>
               </a>
 
+              <a href="/sharing/"
+                class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {% if request.url.path.startswith('/sharing') %}bg-[#009ee2] text-white shadow-sm shadow-sky-500/20{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 20a8 8 0 0116 0M18 8h3m-1.5-1.5v3" /></svg>
+                <span>Berbagi Data Privat</span>
+              </a>
+
               <a href="/kpm/apply"
                 class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {% if request.url.path == '/kpm/apply' %}bg-[#009ee2] text-white shadow-sm shadow-sky-500/20{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

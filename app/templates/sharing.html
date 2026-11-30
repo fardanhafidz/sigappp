@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Berbagi Data Privat - SIGAP-PDP{% endblock %}
+{% block content %}
+<div class="max-w-5xl space-y-6">
+  <header><h1 class="text-2xl font-bold text-slate-900">Berbagi Data Privat</h1><p class="text-sm text-slate-500 mt-1">Minta akses atau kelola permintaan akses dokumen dengan persetujuan pemilik data.</p><a href="/sharing/decrypt" class="inline-block mt-3 text-sm text-sky-700 underline">Buka halaman dekripsi dokumen</a></header>
+  {% if request.query_params.get('success') %}<div class="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">{{ request.query_params.get('success') }}</div>{% endif %}
+  {% if request.query_params.get('error') %}<div class="p-3 rounded-lg bg-rose-50 text-rose-700 text-sm">{{ request.query_params.get('error') }}</div>{% endif %}
+  <section class="bg-white rounded-2xl border p-5 space-y-4"><h2 class="font-bold">Ajukan Permintaan Akses</h2>
+    <form method="post" action="/sharing/request" class="space-y-3">
+      <label class="block text-sm font-medium">Pemilik dokumen</label><select name="owner_nik" required class="w-full border rounded-lg p-2 text-sm"><option value="">Pilih pemilik data</option>{% for u in users %}<option value="{{u.nik}}">{{u.nama}} ({{u.nik}})</option>{% endfor %}</select>
+      <p class="text-xs text-slate-500">Pilih jenis dokumen yang diminta:</p><div class="grid sm:grid-cols-2 gap-2">{% for cat,label in [("ktp_kk","KTP / KK"),("slip_gaji","Slip Gaji / SKTM"),("berita_acara","Berita Acara Survei"),("video_rumah","Video Kondisi Rumah")] %}<label class="border rounded-lg p-3 flex gap-2 items-center"><input type="checkbox" name="categories" value="{{cat}}"><span class="text-sm">{{label}}</span></label>{% endfor %}</div>
+      <button class="bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-semibold">Kirim Permintaan</button>
+    </form>
+  </section>
+  <section class="bg-white rounded-2xl border p-5 space-y-3"><h2 class="font-bold">Permintaan yang Diterima</h2>
+    {% for sr in incoming %}<div class="border rounded-xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><strong>{{sr.requester.nama}}</strong><span class="text-xs rounded-full bg-slate-100 px-2 py-1">{{sr.status}}</span></div><p class="text-xs text-slate-500">NIK: {{sr.requester.nik}} · {{sr.created_at.strftime('%d-%m-%Y %H:%M')}}</p>
+      {% if sr.status=='Approved' %}<a class="text-sm text-sky-700 underline" href="/sharing/request/{{sr.id}}/whatsapp-key">Lihat kunci untuk dikirim melalui WhatsApp</a>{% endif %}{% if sr.status=='Pending' %}<p class="text-sm">Dokumen yang diminta:</p><ul class="list-disc pl-5 text-sm">{% for d in own_docs %}{% if d.id in (sr.document_ids|from_json) %}<li>{{d.category_label}} — {{d.original_filename}}</li>{% endif %}{% endfor %}</ul><div class="flex gap-2"><form method="post" action="/sharing/request/{{sr.id}}/approve"><button class="bg-emerald-600 text-white rounded-lg px-3 py-2 text-sm">Setujui &amp; Bagikan</button></form><form method="post" action="/sharing/request/{{sr.id}}/reject"><button class="bg-slate-100 rounded-lg px-3 py-2 text-sm">Tolak</button></form></div>{% endif %}
+    </div>{% else %}<p class="text-sm text-slate-500">Belum ada permintaan akses.</p>{% endfor %}
+  </section>
+  <section class="bg-white rounded-2xl border p-5 space-y-3"><h2 class="font-bold">Permintaan Saya</h2>
+    {% for sr in outgoing %}<div class="border rounded-xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><strong>{{sr.owner.nama}}</strong><span class="text-xs bg-slate-100 px-2 py-1 rounded-full">{{sr.status}}</span></div><p class="text-xs text-slate-500">Diajukan {{sr.created_at.strftime('%d-%m-%Y %H:%M')}}</p>
+      {% if sr.status=='Approved' %}<div class="space-y-2">{% for item in sr.shared_items %}<p class="text-sm">{{item.original_filename}}</p><a class="inline-block text-sm text-sky-700 underline" href="/sharing/item/{{item.id}}/download">Unduh berkas terenkripsi</a>{% endfor %}</div>{% endif %}</div>{% else %}<p class="text-sm text-slate-500">Belum pernah mengajukan akses.</p>{% endfor %}
+  </section>
+  <p class="text-xs text-slate-500">Demo: salinan dokumen berbagi dienkripsi dengan AES-256-GCM. Pemilik data mengirim kunci simetris secara langsung kepada peminta melalui WhatsApp. Dekripsi dilakukan lokal di browser peminta data.</p>
+</div>
+{% endblock %}
