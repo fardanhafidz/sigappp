@@ -57,6 +57,16 @@ def _attach_plain_keterangan(app: Application) -> None:
     app.keterangan_plain = decrypt_text_aes_256_cbc(app.keterangan, aes_key)
 
 
+def _signature_results(application: Application) -> dict:
+    """Verifikasi tanda tangan tiap PDF bertanda tangan pada pengajuan (dekripsi -> verifikasi)."""
+    from app.routes.signing_routes import verify_stored_document
+    out = {}
+    for d in application.documents:
+        if d.signature_code:
+            out[d.id] = verify_stored_document(d, application.user).as_dict()
+    return out
+
+
 @router.get("/dashboard", response_class=HTMLResponse)
 async def verifier_dashboard(
     request: Request,
@@ -124,6 +134,7 @@ async def verifier_application_detail(
             "current_user": user,
             "application": application,
             "stats": _get_stats(db),
+            "sigs": _signature_results(application),
         }
     )
 

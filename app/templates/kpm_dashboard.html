@@ -141,6 +141,28 @@
                   {% endif %}
                 </td>
                 <td class="py-4 px-2 text-right">
+                  {% if doc.original_filename.lower().endswith('.pdf') %}
+                    {% if doc.signature_code %}
+                      <a href="/verify/{{ doc.signature_code }}" target="_blank"
+                         class="inline-flex items-center gap-1 px-2.5 py-1.5 mr-1 rounded-lg text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition"
+                         title="Kode verifikasi {{ doc.signature_code }}">
+                        &#10003; Bertanda tangan &bull; Cek
+                      </a>
+                    {% else %}
+                      <details class="inline-block relative mr-1 text-left align-middle">
+                        <summary class="list-none cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white bg-[#009ee2] hover:bg-[#0284c7] transition">
+                          &#9998; Tanda Tangani
+                        </summary>
+                        <form method="post" action="/kpm/sign/{{ doc.id }}"
+                              class="absolute right-0 z-20 mt-2 w-64 p-3 rounded-xl bg-white border border-slate-200 shadow-lg space-y-2">
+                          <p class="text-[11px] text-slate-500">Masukkan password akun untuk membuka kunci privat Anda dan menandatangani dokumen ini.</p>
+                          <input type="password" name="password" required placeholder="Password akun"
+                                 class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#009ee2]/30">
+                          <button class="w-full px-3 py-2 rounded-lg bg-[#009ee2] text-white text-xs font-semibold hover:bg-[#0284c7]">Tanda tangani sekarang</button>
+                        </form>
+                      </details>
+                    {% endif %}
+                  {% endif %}
                   <a href="/kpm/download/{{ doc.id }}"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

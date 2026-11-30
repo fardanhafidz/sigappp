@@ -31,6 +31,11 @@ from app.crypto_engine import (
 )
 from app.database import BASE_DIR, DB_PATH, Base, SessionLocal, engine, init_db
 from app.models import Application, Document, User
+from app import pki
+from app.pdf_signer import sign_pdf
+
+# Warga yang SKTM-nya sudah bertanda tangan digital saat seeding (Rina sengaja belum: ditandatangani live saat demo)
+PRESIGNED_NAMES = {"Siti Aminah", "Slamet Raharjo"}
 
 STORAGE_ENCRYPTED_DIR = os.path.join(BASE_DIR, "storage", "encrypted")
 DEMO_FILES_DIR = os.path.join(BASE_DIR, "demo_files")
@@ -552,6 +557,15 @@ def seed_realistic_demo() -> None:
 
             for cat, cat_label, orig_name, mime, cipher_name, raw_bytes in specs:
                 file_id = str(uuid.uuid4())
+                sig_code = sig_time = None
+                if cat == "slip_gaji" and item["nama"] in PRESIGNED_NAMES:
+                    # Tanda tangani SKTM sebelum dienkripsi (Tugas 3): kunci dibuat otomatis, dilindungi password warga
+                    pki.ensure_signing_identity(user, "warga123")
+                    sig_code = secrets.token_hex(10).upper()
+                    base = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+                    raw_bytes = sign_pdf(raw_bytes, pki.unlock_signing_key(user, "warga123"), user.sign_cert_pem,
+                                         pki.root_ca_cert_pem(), user.nama, sig_code, f"{base}/verify/{sig_code}")
+                    sig_time = created_ts
                 sha_hex = compute_sha256(raw_bytes)
                 if cipher_name == "AES-256-CBC":
                     ct, iv = encrypt_aes_256_cbc(raw_bytes, aes_key)
@@ -580,6 +594,8 @@ def seed_realistic_demo() -> None:
                         iv_hex=iv_hex,
                         sha256_hash=sha_hex,
                         file_size=len(raw_bytes),
+                        signature_code=sig_code,
+                        signed_at=sig_time,
                         file_path=os.path.join("storage", "encrypted", disk_name),
                         created_at=created_ts,
                     )

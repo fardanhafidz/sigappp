@@ -88,6 +88,16 @@
                       SHA-256: {{ doc.sha256_hash[:12] }}...
                     </span>
                   {% endif %}
+                  {% if sigs and sigs.get(doc.id) %}
+                    {% set sg = sigs[doc.id] %}
+                    <a href="/verify/{{ doc.signature_code }}" target="_blank"
+                       class="px-1.5 py-0.2 rounded border text-[10px] font-bold {{ 'bg-emerald-50 text-emerald-700 border-emerald-200' if sg.ok else 'bg-rose-50 text-rose-700 border-rose-200' }}"
+                       title="{{ sg.message }}">
+                      {{ '✓ TTD SAH' if sg.ok else '✕ TTD ' ~ sg.status }} &bull; {{ sg.signer }}
+                    </a>
+                  {% elif doc.original_filename.lower().endswith('.pdf') %}
+                    <span class="px-1.5 py-0.2 rounded border text-[10px] font-bold bg-amber-50 text-amber-700 border-amber-200">Belum ditandatangani</span>
+                  {% endif %}
                 </div>
               </div>
             </div>
