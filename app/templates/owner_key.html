@@ -1,3 +1,66 @@
+
 {% extends "base.html" %}
 {% block title %}Kunci WhatsApp - SIGAP-PDP{% endblock %}
-{% block content %}<div class="max-w-3xl bg-white border rounded-2xl p-6 space-y-4"><h1 class="text-xl font-bold">Kunci Simetris untuk WhatsApp</h1><p class="text-sm text-slate-600">Kirim payload ini secara langsung kepada peminta data melalui WhatsApp. Payload mengandung kunci simetris plaintext. Pastikan nomor penerima benar dan jangan bagikan di kanal publik.</p><textarea readonly rows="14" class="w-full border rounded-xl p-3 font-mono text-xs" id="payload">{{payload}}</textarea><button onclick="document.getElementById('payload').select();document.execCommand('copy');" class="bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm font-semibold">Salin Payload Kunci</button><a href="/sharing/" class="text-sky-700 underline text-sm block">Kembali</a></div>{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl bg-white border rounded-2xl p-6 space-y-4">
+
+    <h1 class="text-xl font-bold">
+        Kunci Simetris untuk WhatsApp
+    </h1>
+
+    <p class="text-sm text-slate-600">
+        Salin Hex Key berikut dan kirimkan kepada peminta data
+        melalui WhatsApp secara langsung.
+    </p>
+
+    {% for item in items %}
+    <div class="border rounded-xl p-4 space-y-3">
+
+        <h2 class="font-semibold text-sm">
+            {{ item.filename }}
+        </h2>
+
+        <label class="text-xs text-slate-500">
+            Hex Key (AES-256-GCM)
+        </label>
+
+        <textarea
+            readonly
+            id="key-{{ item.item_id }}"
+            rows="3"
+            class="w-full border rounded-xl p-3 font-mono text-xs break-all"
+        >{{ item.share_key_hex }}</textarea>
+
+        <button
+            type="button"
+            onclick="copyKey('key-{{ item.item_id }}')"
+            class="bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm font-semibold"
+        >
+            Salin Hex Key
+        </button>
+
+    </div>
+    {% endfor %}
+
+    <a href="/sharing/"
+       class="text-sky-700 underline text-sm block">
+        Kembali
+    </a>
+
+</div>
+
+<script>
+async function copyKey(id) {
+    const textarea = document.getElementById(id);
+    const key = textarea.value.trim();
+
+    try {
+        await navigator.clipboard.writeText(key);
+    } catch (error) {
+        textarea.select();
+        document.execCommand('copy');
+    }
+}
+</script>
+{% endblock %}

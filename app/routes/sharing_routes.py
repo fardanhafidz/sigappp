@@ -114,16 +114,41 @@ async def approve_request(request_id:int,request:Request,db:Session=Depends(get_
     return RedirectResponse("/sharing/?success=Permintaan+disetujui",303)
 
 @router.get("/request/{request_id}/whatsapp-key")
-async def owner_whatsapp_key(request_id:int,request:Request,db:Session=Depends(get_db)):
-    owner=current_kpm(request,db)
-    sr=db.query(ShareRequest).options(joinedload(ShareRequest.shared_items)).filter(ShareRequest.id==request_id,ShareRequest.owner_id==owner.id,ShareRequest.status=="Approved").first()
-    if not sr: raise HTTPException(404,"Sharing tidak ditemukan")
-    items=[]
+async def owner_whatsapp_key(request_id: int, request: Request, db: Session = Depends(get_db)):
+    owner = current_kpm(request, db)
+
+    sr = db.query(ShareRequest).options(
+        joinedload(ShareRequest.shared_items)
+    ).filter(
+        ShareRequest.id == request_id,
+        ShareRequest.owner_id == owner.id,
+        ShareRequest.status == "Approved"
+    ).first()
+
+    if not sr:
+        raise HTTPException(404, "Sharing tidak ditemukan")
+
+    items = []
+
     for item in sr.shared_items:
-        key=unprotect_secret(bytes.fromhex(item.protected_key_hex))
-        items.append({"item_id":item.id,"filename":item.original_filename,"share_key_hex":key.hex(),"cipher":"AES-256-GCM"})
-    payload={"protocol":"SIGAP-PDP-WHATSAPP-KEY-1","request_id":sr.id,"recipient":sr.requester.nama,"items":items}
-    return templates.TemplateResponse(request=request,name="owner_key.html",context={"current_user":owner,"payload":json.dumps(payload,indent=2),"sr":sr})
+        key = unprotect_secret(bytes.fromhex(item.protected_key_hex))
+
+        items.append({
+            "item_id": item.id,
+            "filename": item.original_filename,
+            "share_key_hex": key.hex(),
+            "cipher": "AES-256-GCM"
+        })
+
+    return templates.TemplateResponse(
+        request=request,
+        name="owner_key.html",
+        context={
+            "current_user": owner,
+            "items": items,
+            "sr": sr
+        }
+    )
 
 @router.get("/decrypt", response_class=HTMLResponse)
 async def decrypt_page(request:Request,db:Session=Depends(get_db)):
