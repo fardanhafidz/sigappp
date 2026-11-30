@@ -1,4 +1,5 @@
 """Route tanda tangan digital PDF: tanda tangani (KPM), verifikasi publik (halaman/QR/upload), unduh Root CA."""
+import hashlib
 import os
 import secrets
 from datetime import datetime
@@ -16,8 +17,7 @@ from app.database import get_db
 from app.doc_store import read_plain, write_plain, is_pdf
 from app.models import Document, User
 from app.pdf_signer import sign_pdf, SigningError
-from app.pdf_verifier import verify_pdf, VerifyResult, NO_SIGNATURE, INVALID
-import hashlib
+from app.pdf_verifier import verify_pdf, VerifyResult, INVALID
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
